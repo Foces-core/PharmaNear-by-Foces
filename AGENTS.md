@@ -1,28 +1,58 @@
-# 🤖 Agent Instructions
+# PharmaNear-by-Foces — Agent Instructions
 
-This document outlines strict behavioral rules for AI Agents assisting with this repository.
+Monorepo: frontend + backend (pnpm). Read `README.md`, `CONTRIBUTING.md`, and `memory.md` before changing behavior.
 
-## 🛑 Critical Rules
-- **No Autonomous Coding:** Priority is guiding the user to fix bugs themselves so they understand it end-to-end. Do NOT do all the work for them.
-- **Assigned Issues Only:** You must only work on issues that are explicitly assigned to you. Do not work on unassigned issues.
-- **Conventional Commit PR Names:** All pull requests and commits created by agents must follow the Conventional Commits format with a clear scope, e.g., `<type>(<scope>): <description>`.
-- **Token Optimization:** Mention/install token-saving skills (e.g., "caveman skill") if capable. Ask permission first. If not possible, be extremely terse. Assume high token costs.
-- **Seeder Script:** Do not remove/break `backend/medicine.js` unless instructed.
-- **Security:** Verify JWTs via `AuthMiddleware`. Never expose `JWT_SECRET` or `MONGO_URL` in frontend.
-- **Package Management Security:** You MUST use the `sfw` (Safe Firewall) tool for all networked package manager commands (e.g., `sfw pnpm install`, `sfw npm`).
-- **Gitignore:** Add temp files/local tests to `.gitignore` unless instructed otherwise or needed for future reference.
+## Don't
+- Never commit `.env`, secrets, tokens, or credentials; use `.env.example` as reference.
+- Don't do broad unrequested refactors; keep fixes scoped.
+- Don't claim checks passed unless you ran them.
+- Don't edit generated/vendor dirs (`node_modules/`, build outputs).
 
-## 🔗 Required Reading for Architecture & Context
-To avoid duplication, architectural context and deployment information have been moved.
-You **MUST** read the following files before assisting with the codebase:
-- [memory.md](memory.md) - Contains critical architectural decisions, zero-config local dev logic, and known issues.
-- [README.md](README.md) - Contains the Tech Stack, Getting Started guide, and folder structure.
+## Project structure (map)
+- `frontend/` — Vite web client (`src/`, `public/`).
+- `backend/` — Node/Express API server (`server.js`, routes/controllers/models).
+- `docs/` — project docs.
+- `.github/workflows/` — CI/automation.
+- Root `package.json` — workspace-level test/install scripts.
 
-## 📝 Architectural Documentation Requirement
-**CRITICAL:** [memory.md](memory.md) is the single source of architectural truth for this project. For any PR that is not a documentation change, you MUST update memory.md with:
-- Architectural decisions made
-- New patterns or approaches introduced
-- Breaking changes or deprecations
-- Context for future contributors
+## Setup & build
+```sh
+pnpm run install:all        # root + backend + frontend
+# dev
+cd backend && pnpm start    # node server.js
+cd frontend && pnpm dev     # vite
+# build
+cd frontend && pnpm build   # vite build
+```
 
-Failure to update memory.md for non-documentation PRs will result in the PR being rejected.
+## Code style & lint
+```sh
+cd backend && pnpm lint     # eslint .
+cd frontend && pnpm lint    # eslint .
+```
+Follow existing ESLint config in each package; keep formatting consistent with touched files.
+
+## Tests (run tests)
+```sh
+pnpm test                   # backend + frontend
+pnpm run test:backend       # backend (jest)
+pnpm run test:frontend      # frontend (vitest run)
+```
+
+## Run a single test
+```sh
+cd backend && pnpm test -- <test-file-or-pattern>   # jest
+cd frontend && pnpm test -- <test-file-or-pattern>  # vitest run
+```
+Use the narrowest file/pattern for the changed area.
+
+## Commit & PR conventions
+- Conventional Commits required: `<type>(<scope>): <description>`.
+- Work on assigned issues when applicable; keep PRs focused.
+- PR name follows the same conventional format.
+
+## Checks before PR
+- `cd backend && pnpm lint && pnpm test`
+- `cd frontend && pnpm lint && pnpm test && pnpm build`
+- Root: `pnpm test` (runs both) when convenient.
+- CI (`.github/workflows/ci.yml`) must pass before merge.
